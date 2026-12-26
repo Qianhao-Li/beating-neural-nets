@@ -5,9 +5,9 @@ from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
+from envpool.mujoco.gym.heuristic import HalfCheetah
 
 import lbg_halfcheetah as old
-from controllers.control import HalfCheetah
 
 
 def episode(controller, seed):

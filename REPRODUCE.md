@@ -55,12 +55,12 @@ The verifier recomputes [Atari 57](results/atari57.csv) means from the individua
 
 ~~~sh
 python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
-python3 env/atari.py Breakout --noops 0 --envpool
-python3 env/atari.py DoubleDunk --envpool
-python3 env/atari.py all57 --envpool
+python3 env/atari.py Breakout --noops 0
+python3 env/atari.py DoubleDunk
+python3 env/atari.py all57
 ~~~
 
-Make the games available to ALE. `--envpool` loads the players from 1.4.0. Gymnasium and ALE handle resets and scoring. To use the standalone copies, omit `envpool==1.4.0` and `--envpool`.
+The script loads the players from `envpool.atari.heuristic`. Gymnasium and ALE handle resets and scoring.
 
 Breakout scores 864 with no wait. Double Dunk averages about 23.4 across 31 starts. The [Breakout clip](figures/breakout.mp4) comes from an 864-point game with [the same player](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_paddle.py#L169) and a default reset (seed 743563, one frame of FIRE).
 
@@ -68,7 +68,7 @@ For the table, the discrete controller waits 0 through 30 frames with no automat
 
 The [57-game table](results/atari57.csv) uses the discrete joystick means in the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). The script looks up the seed for each opening. There are 31 starts for each of 104 NoFrameskip and eight Raw players, [3,472 games in all](results/atari-openings.csv). See the [original episode returns](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439) and [revisions used for scoring](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/atari_sources.md) during development.
 
-Run `python3 env/atari.py MontezumaRevenge --envpool` for the [grayscale player](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34) (mean 389,348). Add `--raw` for a decision on every RGB frame (mean 413,929). In a [separate test with a 400,000-frame cap and 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit), the grayscale player averaged 15,973.
+Run `python3 env/atari.py MontezumaRevenge` for the [grayscale player](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34) (mean 389,348). Add `--raw` for a decision on every RGB frame (mean 413,929). In a [separate test with a 400,000-frame cap and 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit), the grayscale player averaged 15,973.
 
 The same Centipede policy averaged 91,188 originally and 94,979 on a rerun with NumPy 2.3.5. The [OpenBLAS kernel](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines) can affect which way the player moves even on identical frames. The table uses the PR measurements.
 
@@ -94,10 +94,10 @@ NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
 
 The developers studied reference gaits and used [trajectory fitting, evolutionary search and policy gradients](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco) to tune the controllers. Some HumanoidStandup starts were used to select the controller. The [768 extra starts](https://github.com/sail-sg/envpool/pull/461) compare the old and new controllers. The gains over SAC on Pusher and Reacher were both within two paired standard errors.
 
-The [five HalfCheetah starts](results/halfcheetah.csv) use Gymnasium separately, with seeds 100–104 and a 1,000-step limit.
+The [five HalfCheetah starts](results/halfcheetah.csv) compare the [original LBG controller](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/mujoco/halfcheetah/heuristic_halfcheetah_v5.py) with the one in `envpool.mujoco.gym.heuristic`. Both run in Gymnasium with seeds 100–104 and a 1,000-step limit.
 
 ~~~sh
-python3 -m pip install numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
+python3 -m pip install envpool==1.4.0 numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
 python3 env/halfcheetah.py
 ~~~
 

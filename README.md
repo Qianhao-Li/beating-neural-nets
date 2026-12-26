@@ -19,7 +19,7 @@ python3 go/replay.py
 | [19×19 Go](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) | [Development and held-out results](results/go.csv), selected C++ players, weights and records for the last fitted updates |
 | [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-cifar100) | [Five standalone classifiers](cifar100/#readme), [per-image predictions](cifar100/predictions.csv.gz) and [source sizes and hashes](cifar100/sources.csv) |
 
-The scores are archived observations. The appendix distinguishes recounting the measurements, running a fixed policy, and fitting it again. The repository excludes third-party datasets, ROMs and opponent executables. The standalone policies are adapted from [EnvPool 1.4.0](https://github.com/sail-sg/envpool/releases/tag/v1.4.0) under its [Apache 2.0 license](https://github.com/sail-sg/envpool/blob/v1.4.0/LICENSE).
+The scores are archived observations. The appendix distinguishes recounting the measurements, running a fixed policy, and fitting it again. The repository excludes third-party datasets, ROMs and opponent executables. The [Atari and MuJoCo scripts](env/) import the policies directly from [EnvPool 1.4.0](https://github.com/sail-sg/envpool/releases/tag/v1.4.0). The [original LBG controller](env/lbg_halfcheetah.py) is the baseline for the five HalfCheetah starts.
 
 ## Updating the article
 

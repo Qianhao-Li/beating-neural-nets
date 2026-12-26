@@ -55,12 +55,12 @@ python3 figures/plot.py
 
 ~~~sh
 python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
-python3 env/atari.py Breakout --noops 0 --envpool
-python3 env/atari.py DoubleDunk --envpool
-python3 env/atari.py all57 --envpool
+python3 env/atari.py Breakout --noops 0
+python3 env/atari.py DoubleDunk
+python3 env/atari.py all57
 ~~~
 
-在 ALE 里准备对应游戏。`--envpool` 从 1.4.0 加载策略，开局和计分由 Gymnasium 和 ALE 负责。去掉 `envpool==1.4.0` 和 `--envpool` 就能跑仓库里的独立版。
+脚本从 `envpool.atari.heuristic` 加载策略，Gymnasium 和 ALE 负责开局和计分。
 
 Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 23.4。正文的[打砖块录像](figures/breakout.mp4)用的是[同一个策略](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_paddle.py#L169)，默认开局（种子 743563，先按一帧 FIRE），也拿了 864 分。
 
@@ -68,7 +68,7 @@ Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 2
 
 [57 款游戏的对比表](results/atari57.csv)取 [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) 中 NOOP openings 一列的离散动作均分。脚本按等待帧数查找开局种子。104 款 NoFrameskip 和 8 款 Raw 各跑 31 局，[共 3,472 局](results/atari-openings.csv)。PR 里也能查到[原始分数和种子](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439)以及[各游戏实测时的代码版本](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions)。部分开局也用于调试，部分策略在开发时参考了[游戏攻略或模拟器内部信息](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/atari_sources.md)。
 
-运行 `python3 env/atari.py MontezumaRevenge --envpool` 可复测[灰度版](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34)，均分 389,348。加上 `--raw`，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把[上限改成 400,000 帧，开启 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit)，灰度版均分只有 15,973。
+运行 `python3 env/atari.py MontezumaRevenge` 可复测[灰度版](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34)，均分 389,348。加上 `--raw`，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把[上限改成 400,000 帧，开启 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit)，灰度版均分只有 15,973。
 
 Centipede 用同一策略复测（NumPy 2.3.5），均分从 91,188 变成了 94,979。[OpenBLAS 内核的差异](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines)会影响它在同一帧画面里往左走还是往右走。表里统一用 PR 的实测值。
 
@@ -94,10 +94,10 @@ NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
 
 开发这些策略时参考过已有的步态，也用过[轨迹拟合、进化搜索和策略梯度](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco)调参。HumanoidStandup 的部分起点也用来挑过策略。[另外 768 局](https://github.com/sail-sg/envpool/pull/461)比的是新旧策略。Pusher 和 Reacher 领先 SAC 的幅度都在两个配对标准误以内。
 
-[HalfCheetah 的 5 个起点](results/halfcheetah.csv)单独用 Gymnasium 跑。种子 100 到 104，每局最多 1,000 步。
+[HalfCheetah 的五局对照](results/halfcheetah.csv)用 Gymnasium 跑 [LBG 的旧策略](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/mujoco/halfcheetah/heuristic_halfcheetah_v5.py)和 `envpool.mujoco.gym.heuristic` 里的新版。种子 100 到 104，每局最多 1,000 步。
 
 ~~~sh
-python3 -m pip install numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
+python3 -m pip install envpool==1.4.0 numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
 python3 env/halfcheetah.py
 ~~~
 

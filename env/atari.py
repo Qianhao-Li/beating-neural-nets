@@ -8,9 +8,8 @@ from statistics import mean
 
 import ale_py
 import gymnasium as gym
+from envpool.atari.heuristic import GAMES
 from gymnasium import wrappers
-
-from controllers.atari.heuristic import GAMES
 
 gym.register_envs(ale_py)
 LIMIT = 108_000
@@ -25,13 +24,7 @@ IDS = {
     for name in gym.registry
     if name.startswith("ALE/") or name.endswith("NoFrameskip-v4")
 }
-
-
-def task_map(games):
-    return {cls.task[:-3].lower(): cls for cls in games}
-
-
-TASKS = task_map(GAMES)
+TASKS = {cls.task.removesuffix("-v5").lower(): cls for cls in GAMES}
 
 
 class Opening(gym.Wrapper):
@@ -52,8 +45,8 @@ class Opening(gym.Wrapper):
         return obs, reward, end, cap or info["episode_frame_number"] >= LIMIT, info
 
 
-def score(game, noops, *, raw=False, tasks=TASKS):
-    player = tasks[game.lower()](raw=raw)
+def score(game, noops, *, raw=False):
+    player = TASKS[game.lower()](raw=raw)
     choose = player.start()
     with gym.make(
         IDS.get(game.lower() + "noframeskip-v4", IDS["ale/" + player.task.lower()]),
@@ -88,15 +81,7 @@ def main():
     parser.add_argument("game", help="e.g. Breakout, Pong, or all57")
     parser.add_argument("--raw", action="store_true", help="act on every RGB frame")
     parser.add_argument("--noops", type=int, choices=range(31), help="one opening only")
-    parser.add_argument(
-        "--envpool", action="store_true", help="use the installed EnvPool 1.4.0 players"
-    )
     args = parser.parse_args()
-    tasks = TASKS
-    if args.envpool:
-        from envpool.atari.heuristic import GAMES as installed
-
-        tasks = task_map(installed)
     games = [args.game]
     if args.game == "all57":
         if args.raw:
@@ -105,13 +90,13 @@ def main():
             games = [row["game"] for row in csv.DictReader(f)]
     starts = range(31) if args.noops is None else [args.noops]
     for game in games:
-        if game.lower() not in tasks:
+        if game.lower() not in TASKS:
             parser.error(f"Unknown game {game}")
-        if args.raw and not tasks[game.lower()].supports_raw:
+        if args.raw and not TASKS[game.lower()].supports_raw:
             parser.error(f"No RGB policy for {game}")
         scores = []
         for start in starts:
-            scores.append(score(game, start, raw=args.raw, tasks=tasks))
+            scores.append(score(game, start, raw=args.raw))
             print(game, start, scores[-1], flush=True)
         print(game, "mean", mean(scores), flush=True)
 

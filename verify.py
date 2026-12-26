@@ -127,7 +127,7 @@ def vision():
                 version,
                 f"{top1}/{n} ({100 * top1 / n:.3f}%) top-1, {top5}/{n} ({100 * top5 / n:.3f}%) top-5, {latency:.2f} ms p95",
             )
-    cv = json.loads((ROOT / "beyond-imagenet/results/all.json").read_bytes())
+    cv = json.loads((ROOT / "four-cv-tasks/results/all.json").read_bytes())
     for name, group, metric, model, digits, expected in [
         ("fashion", None, "accuracy", "whole_hard", 2, (93.61, 94.77)),
         ("omni", None, "accuracy", "whole_supervised", 2, (90, 93.25)),

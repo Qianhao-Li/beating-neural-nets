@@ -38,8 +38,15 @@ def comparison(row):
 
 
 def main():
+    with (ROOT / "results/mujoco11.csv").open() as f:
+        tasks = {row["task"]: row for row in csv.DictReader(f)}
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", help="Walker2d-v5 or all11")
+    parser.add_argument(
+        "task",
+        choices=["all11", *tasks],
+        metavar="TASK",
+        help="all11 or one of " + ", ".join(tasks),
+    )
     parser.add_argument("--episodes", type=int, default=256)
     parser.add_argument(
         "--nn",
@@ -49,10 +56,6 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.episodes <= 256:
         parser.error("--episodes must be between 1 and 256")
-    with (ROOT / "results/mujoco11.csv").open() as f:
-        rows = [r for r in csv.DictReader(f) if args.task in ("all11", r["task"])]
-    if not rows:
-        parser.error("Unknown v5 task")
     from envpool.mujoco.gym import heuristic
 
     with (ROOT / "results/mujoco-episodes.csv").open() as f:
@@ -65,15 +68,15 @@ def main():
             for r in csv.DictReader(f)
         }
     seeds = range(60_040_000, 60_040_000 + args.episodes)
-    for row in rows:
-        name = row["task"]
+    selected = tasks if args.task == "all11" else [args.task]
+    for name in selected:
         task = getattr(heuristic, name.removesuffix("-v5"))()
         hl = task.evaluate(seeds)
         assert [r.seed for r in hl] == list(seeds)
         matches = sum(
             (r.score, r.steps, r.outcome) == recorded[name, r.seed] for r in hl
         )
-        nn = task.evaluate(seeds, policy=comparison(row)) if args.nn else None
+        nn = task.evaluate(seeds, policy=comparison(tasks[name])) if args.nn else None
         if nn:
             assert [r.seed for r in nn] == [r.seed for r in hl]
         print(

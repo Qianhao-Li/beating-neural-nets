@@ -53,7 +53,11 @@ ARTICLE = (
     "comments",
 )
 # Preserve downloads and section links shared before the directory renames.
-PREVIOUS_DIRS = {"imagenet": "vision", "beyond-imagenet": "cv"}
+PREVIOUS_DIRS = {
+    "vision": "imagenet",
+    "cv": "four-cv-tasks",
+    "beyond-imagenet": "four-cv-tasks",
+}
 SHARE_CARD = "figures/code-vs-nets-card.jpeg"
 DIAGRAM = "figures/imagenet-policy.webp"
 GO_CHART = "figures/go19-pachi.png"
@@ -98,7 +102,7 @@ PUBLIC = (
     "results/go-elo.csv",
     "go/leela.csv.gz",
     "go/elo.py",
-    "beyond-imagenet/scores.csv",
+    "four-cv-tasks/scores.csv",
     "cifar100/README.md",
     "cifar100/compact/70-fast.py",
     "cifar100/compact/70.py",
@@ -153,6 +157,20 @@ def render(language, layout):
     link = doc.select_one(f'h2 > a[href="{guide}"]')
     appendix = parse((ROOT / guide).read_text())
     appendix.h1.decompose()
+
+    # The repository and both editions share one list of policy links and commands.
+    env = parse((ROOT / "env/README.md").read_text())
+    tasks = env.find("h2", string="MuJoCo").find_next("table")
+    scores = doc.find("th", string="MuJoCo v5").find_parent("table")
+    for policy in tasks.select("td:first-child a"):
+        name = policy.get_text().removesuffix("-v5")
+        cell = scores.find("td", string=name)
+        cell.string.wrap(doc.new_tag("a", href=policy["href"]))
+    if zh:
+        task, command = tasks.find_all("th")
+        task.string, command.string = "策略源码", "单项复现命令"
+    appendix.select_one('a[href="env/README.md#mujoco"]').parent.replace_with(tasks)
+
     for heading in appendix.find_all("h3"):
         heading.name = "h4"
     for number, heading in enumerate(appendix.find_all("h2"), 1):
@@ -363,8 +381,7 @@ def redirect_guide(dest):
         for slug in ARTICLE
         if slug.startswith("appendix-")
     }
-    for current, previous in PREVIOUS_DIRS.items():
-        sections[previous] = sections[current]
+    sections.update(vision=sections["imagenet"], cv=sections["beyond-imagenet"])
     (dest / "reproduce.html").write_text(f"""<!doctype html>
 <meta charset="utf-8">
 <title>{POST} · Appendix</title>
@@ -398,7 +415,7 @@ def main():
         for path in PUBLIC:
             (dest / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, dest / path)
-        for current, previous in PREVIOUS_DIRS.items():
+        for previous, current in PREVIOUS_DIRS.items():
             shutil.copytree(dest / current, dest / previous)
         redirect_guide(dest)
     generate(dest)

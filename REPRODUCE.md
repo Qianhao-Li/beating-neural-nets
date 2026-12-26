@@ -2,7 +2,7 @@
 
 You can check the ImageNet and CIFAR-100 scores and replay all 6,144 Go test games on a laptop. The [repository](https://github.com/Trinkle23897/beating-neural-nets) includes the code, weights and experiment records.
 
-Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](beyond-imagenet/scores.csv), [CIFAR-100](cifar100/predictions.csv.gz) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
+Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](four-cv-tasks/scores.csv), [CIFAR-100](cifar100/predictions.csv.gz) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
 
 ## Prompts and skills
 
@@ -80,8 +80,11 @@ For the [11-task table](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/
 
 ~~~sh
 python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3
-NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11
+export NPY_DISABLE_CPU_FEATURES=AVX512F
+python3 env/mujoco_eval.py all11
 ~~~
+
+[Policy source and individual commands for all 11 tasks](env/README.md#mujoco)
 
 On the same machine, Ant averaged 6,546.49 by default and 6,572.79 with AVX-512 disabled in NumPy. With that setting, the return, step count and outcome matched the original records for all [2,816 episodes](results/mujoco-episodes.csv).
 
@@ -94,7 +97,7 @@ NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
 
 The developers studied reference gaits and used [trajectory fitting, evolutionary search and policy gradients](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco) to tune the controllers. Some HumanoidStandup starts were used to select the controller. The [768 extra starts](https://github.com/sail-sg/envpool/pull/461) compare the old and new controllers. The gains over SAC on Pusher and Reacher were both within two paired standard errors.
 
-The [five HalfCheetah starts](results/halfcheetah.csv) compare the [original LBG controller](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/mujoco/halfcheetah/heuristic_halfcheetah_v5.py) with the one in `envpool.mujoco.gym.heuristic`. Both run in Gymnasium with seeds 100–104 and a 1,000-step limit.
+A separate [five-start HalfCheetah experiment](results/halfcheetah.csv) compares the [original LBG controller](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/mujoco/halfcheetah/heuristic_halfcheetah_v5.py) with the one in `envpool.mujoco.gym.heuristic`. Both run in Gymnasium with seeds 100–104 and a 1,000-step limit.
 
 ~~~sh
 python3 -m pip install envpool==1.4.0 numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
@@ -158,23 +161,23 @@ The packer checks every JPEG’s SHA-256 and writes 1,000 images per shard in th
 
 ### Beyond ImageNet
 
-[All scores](beyond-imagenet/scores.csv) come from a separate 6.3 implementation written from scratch. Each task gets a new dictionary and classifier. Only NumPy is needed to check the archived predictions.
+[All scores](four-cv-tasks/scores.csv) come from a separate 6.3 implementation written from scratch. Each task gets a new dictionary and classifier. Only NumPy is needed to check the archived predictions.
 
 ~~~sh
 python3 -m pip install numpy
-python3 beyond-imagenet/verify.py
+python3 four-cv-tasks/verify.py
 ~~~
 
 Fashion-MNIST uses 10,000 test images. Omniglot uses 20 episodes of 20-way one-shot recognition. Both methods can use labels for the background alphabets. CamVid uses 171 frames from Seq05VD, a video unseen in training. NYU Depth V2 uses 654 test images, filled depth, the Eigen crop and the mean of per-image RMSE.
 
-For training, place the archive files specified in `beyond-imagenet/sources.json` under `datasets/`. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.
+For training, place the archive files specified in `four-cv-tasks/sources.json` under `datasets/`. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.
 
 ~~~sh
 export TASK_DATA="$PWD/datasets"
-bash beyond-imagenet/train.sh fashion
-bash beyond-imagenet/train.sh omni
-bash beyond-imagenet/train.sh camvid
-bash beyond-imagenet/train.sh nyu
+bash four-cv-tasks/train.sh fashion
+bash four-cv-tasks/train.sh omni
+bash four-cv-tasks/train.sh camvid
+bash four-cv-tasks/train.sh nyu
 ~~~
 
 ## 19×19 Go

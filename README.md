@@ -13,9 +13,10 @@ python3 go/replay.py
 
 | Experiment | What to inspect |
 | --- | --- |
-| [Atari and MuJoCo · EnvPool 1.4.0](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-control) | [57 Atari comparisons](results/atari57.csv), [episode scores and seeds](results/atari-openings.csv), [11 paired comparisons](results/mujoco11.csv), [2,816 MuJoCo episodes](results/mujoco-episodes.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
+| [Atari](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-atari) | [Run the players](env/README.md#atari), [57 comparisons](results/atari57.csv) and [episode scores and seeds](results/atari-openings.csv) |
+| [MuJoCo](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-mujoco) | [All 11 policies and commands](env/README.md#mujoco), [paired comparisons](results/mujoco11.csv), [2,816 episodes](results/mujoco-episodes.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
 | [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-imagenet) | [`imagenet/`](imagenet/) contains both classifiers, training recipes, label maps, per-image ranks and latency. |
-| [Beyond ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-beyond-imagenet) | [`beyond-imagenet/`](beyond-imagenet/) compares the code policy with CNNs trained from scratch on classification, one-shot recognition, segmentation and depth prediction. |
+| [Beyond ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-beyond-imagenet) | [`four-cv-tasks/`](four-cv-tasks/) compares the code policy with CNNs trained from scratch on classification, one-shot recognition, segmentation and depth prediction. |
 | [19×19 Go](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) | [Development and held-out results](results/go.csv), selected C++ players, weights and records for the last fitted updates |
 | [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-cifar100) | [Five standalone classifiers](cifar100/#readme), [per-image predictions](cifar100/predictions.csv.gz) and [source sizes and hashes](cifar100/sources.csv) |
 

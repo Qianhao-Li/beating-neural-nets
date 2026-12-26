@@ -2,7 +2,7 @@
 
 用一台普通笔记本就能核对 ImageNet 和 CIFAR-100 的分数，也能把围棋的 6,144 盘测试棋逐盘回放一遍。代码、权重和实验记录都在[仓库](https://github.com/Trinkle23897/beating-neural-nets)里。
 
-只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](beyond-imagenet/scores.csv)、[CIFAR-100 逐图预测](cifar100/predictions.csv.gz)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
+只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](four-cv-tasks/scores.csv)、[CIFAR-100 逐图预测](cifar100/predictions.csv.gz)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
 
 ## Prompt 和 skill
 
@@ -80,8 +80,11 @@ Seaquest 零等待开局，Linux x86-64 上得了 615,070 分，macOS arm64 上�
 
 ~~~sh
 python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3
-NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11
+export NPY_DISABLE_CPU_FEATURES=AVX512F
+python3 env/mujoco_eval.py all11
 ~~~
+
+[11 个任务的策略源码和单项复现命令](env/README.md#mujoco)
 
 在同一台机器上，Ant 默认跑出 6,546.49，关掉 NumPy 的 AVX-512 后是表里的 6,572.79。这时 11 项任务的 [2,816 局](results/mujoco-episodes.csv)都能逐局对上原始记录，包括回报、步数和结束状态。
 
@@ -94,7 +97,7 @@ NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
 
 开发这些策略时参考过已有的步态，也用过[轨迹拟合、进化搜索和策略梯度](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco)调参。HumanoidStandup 的部分起点也用来挑过策略。[另外 768 局](https://github.com/sail-sg/envpool/pull/461)比的是新旧策略。Pusher 和 Reacher 领先 SAC 的幅度都在两个配对标准误以内。
 
-[HalfCheetah 的五局对照](results/halfcheetah.csv)用 Gymnasium 跑 [LBG 的旧策略](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/mujoco/halfcheetah/heuristic_halfcheetah_v5.py)和 `envpool.mujoco.gym.heuristic` 里的新版。种子 100 到 104，每局最多 1,000 步。
+另有[五局 HalfCheetah 对照](results/halfcheetah.csv)，用 Gymnasium 跑 [LBG 的旧策略](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/mujoco/halfcheetah/heuristic_halfcheetah_v5.py)和 `envpool.mujoco.gym.heuristic` 里的新版。种子 100 到 104，每局最多 1,000 步。
 
 ~~~sh
 python3 -m pip install envpool==1.4.0 numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
@@ -158,23 +161,23 @@ bash imagenet/refit.sh 6.2 train work62
 
 ### ImageNet 之外的四项视觉任务
 
-[查看全部分数](beyond-imagenet/scores.csv)。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。
+[查看全部分数](four-cv-tasks/scores.csv)。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。
 
 ~~~sh
 python3 -m pip install numpy
-python3 beyond-imagenet/verify.py
+python3 four-cv-tasks/verify.py
 ~~~
 
 Fashion-MNIST 用 10,000 张测试图。Omniglot 测 20 轮，每轮 20 选 1，两种方法都可用训练字母表的标签。CamVid 取训练时没见过的 Seq05VD 视频，共 171 帧。NYU Depth V2 用 654 张测试图、填补深度和 Eigen 裁剪，先逐图算 RMSE 再取平均。
 
-重训时，按 `beyond-imagenet/sources.json` 的链接和校验值准备所需数据集的原始压缩文件，放进 `datasets/`。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。
+重训时，按 `four-cv-tasks/sources.json` 的链接和校验值准备所需数据集的原始压缩文件，放进 `datasets/`。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。
 
 ~~~sh
 export TASK_DATA="$PWD/datasets"
-bash beyond-imagenet/train.sh fashion
-bash beyond-imagenet/train.sh omni
-bash beyond-imagenet/train.sh camvid
-bash beyond-imagenet/train.sh nyu
+bash four-cv-tasks/train.sh fashion
+bash four-cv-tasks/train.sh omni
+bash four-cv-tasks/train.sh camvid
+bash four-cv-tasks/train.sh nyu
 ~~~
 
 ## 十九路围棋

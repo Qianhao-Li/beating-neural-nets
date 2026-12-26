@@ -2,7 +2,7 @@
 set -euo pipefail
 case "${1:-}" in
   fashion|omni|camvid|nyu) task=$1 ;;
-  *) echo 'Usage: bash beyond-imagenet/train.sh fashion|omni|camvid|nyu' >&2; exit 2 ;;
+  *) echo 'Usage: bash four-cv-tasks/train.sh fashion|omni|camvid|nyu' >&2; exit 2 ;;
 esac
 : "${TASK_DATA:?Set TASK_DATA to the folder containing the original dataset archives from sources.json}"
 TASK_DATA=$(cd "$TASK_DATA" && pwd)

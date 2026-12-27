@@ -2948,7 +2948,8 @@ function setupChart(figure, opponents, selectOpponent) {
   const repo = 'Trinkle23897/beating-neural-nets';
   const github = 'https://github.com/' + repo + '/issues';
   const api = 'https://api.github.com/repos/' + repo + '/issues';
-  const newIssue = github + '/new?title=' + encodeURIComponent('Comment: ' + document.title);
+  const defaultTitle = 'Comment: ' + document.title;
+  const newIssue = github + '/new?title=' + encodeURIComponent(defaultTitle);
   const sections = [...document.querySelectorAll('.comments')];
 
   async function get(path) {
@@ -2982,7 +2983,9 @@ function setupChart(figure, opponents, selectOpponent) {
     info.append(link(item.user?.html_url || item.html_url, item.user?.login || 'ghost'),
                 link(item.html_url, date));
     content.append(info);
-    if (replies) content.append(link(item.html_url, item.title, 'comment-title'));
+    if (replies && item.title !== defaultTitle) {
+      content.append(link(item.html_url, item.title, 'comment-title'));
+    }
 
     // Render reader submissions as plain text, with links for HTTP(S) URLs.
     if (item.body?.trim()) {

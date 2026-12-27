@@ -1,5 +1,7 @@
 # CIFAR-100 in 760 bytes
 
+For CPU classifiers that run without imports or kernel ridge regression, see [the source code and measured deployment sizes](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports). Those sizes include the learned state.
+
 `python 75.py` prints `7554`, the number of images it gets right out of the 10,000 in the official test set. [The whole script](compact/75.py) downloads the images and fits a classifier using 4×4 patches from the training images.
 
 Click a byte count to read or save the corresponding script. All scores are top-1 accuracy on the 100 fine labels.

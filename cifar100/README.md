@@ -1,6 +1,14 @@
-# CIFAR-100 in 760 bytes
+# CIFAR-100 under a byte limit
 
-For CPU classifiers that run without imports or kernel ridge regression, see [the source code and measured deployment sizes](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports). Those sizes include the learned state.
+**How small is the trained classifier?** Counting the program and everything it learned, a 69,240-byte heuristic gets 56.96% test accuracy. A 63,452-byte ResNet gets 68.08% on the same images.
+
+[![CIFAR-100 accuracy versus deployed file size for the no-import heuristics and measured ResNet baselines](https://raw.githubusercontent.com/Trinkle23897/beating-neural-nets/main/cifar100/resnet-baseline/results/test.png)](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/resnet-baseline)
+
+[Validation accuracies by byte count](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/resnet-baseline/results/val.png) · [Run the ResNets](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/resnet-baseline) · [Run the heuristics without imports or kernel ridge regression](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports)
+
+## A 760-byte training recipe
+
+Here the byte count measures the complete training script. It uses PyTorch and fits kernel ridge regression at runtime.
 
 `python 75.py` prints `7554`, the number of images it gets right out of the 10,000 in the official test set. [The whole script](compact/75.py) downloads the images and fits a classifier using 4×4 patches from the training images.
 

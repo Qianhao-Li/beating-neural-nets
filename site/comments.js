@@ -2,8 +2,7 @@
   const repo = 'Trinkle23897/beating-neural-nets';
   const github = 'https://github.com/' + repo + '/issues';
   const api = 'https://api.github.com/repos/' + repo + '/issues';
-  const defaultTitle = 'Comment: ' + document.title;
-  const newIssue = github + '/new?title=' + encodeURIComponent(defaultTitle);
+  const legacyTitle = 'Comment: ' + document.title;
   const sections = [...document.querySelectorAll('.comments')];
 
   async function get(path) {
@@ -37,7 +36,7 @@
     info.append(link(item.user?.html_url || item.html_url, item.user?.login || 'ghost'),
                 link(item.html_url, date));
     content.append(info);
-    if (replies && item.title !== defaultTitle) {
+    if (replies && item.title !== legacyTitle) {
       content.append(link(item.html_url, item.title, 'comment-title'));
     }
 
@@ -82,7 +81,7 @@
     const subtitle = element('small', '');
     subtitle.append(link(github, zh ? '在 GitHub Issues 查看全部讨论' : 'See all discussions on GitHub Issues'));
     summary.append(subtitle);
-    header.append(summary, link(newIssue, zh ? '参与讨论' : 'Join discussion', 'join'));
+    header.append(summary, link(github + '/new', zh ? '参与讨论' : 'Join discussion', 'join'));
     section.prepend(header);
     section.querySelector('[role=status]').textContent = total ? '' : zh ? '还没有评论。' : 'No comments yet.';
     section.append(...issues.map(i => comment(i, zh, replies)));

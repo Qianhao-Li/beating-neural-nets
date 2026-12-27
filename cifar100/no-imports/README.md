@@ -2,7 +2,11 @@
 
 The **21,192-byte** classifier gets **5,009 out of 10,000** test images right. At **1,624,148 bytes**, it gets **7,207** right. Both sizes include every byte the program learned. Neither classifier needs the training pictures at inference.
 
-[![CIFAR-100 test accuracy by deployed file size, with exact validation and test accuracies](results/accuracy.png)](results/accuracy.svg)
+[![The 1.62 MB rule classifier scores between ResNet-20 and ResNet-164 on the official CIFAR-100 test set.](results/published.png)](results/published.svg)
+
+The five neural baselines are the same as in the [original comparison](../../figures/cifar100-vs-nn.svg). Each links to its paper in the SVG. Their sizes estimate FP32 weights alone. The heuristic byte counts include all files needed for prediction.
+
+See also the [accuracy versus file size plot](results/accuracy.png).
 
 ## Try one image on a Mac or Linux
 

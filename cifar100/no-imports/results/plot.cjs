@@ -1,8 +1,9 @@
 // Run from results/: node plot.cjs <scores.tsv >accuracy.svg
+// With references: cat scores.tsv ../../../figures/cifar100-vs-nn.svg | node plot.cjs --published >published.svg
 (async () => {
   let input = '';
   for await (const chunk of process.stdin) input += chunk;
-  const rows = Object.fromEntries(input.trim().split('\n').slice(1).map(line => {
+  const rows = Object.fromEntries(input.split('<', 1)[0].trim().split('\n').slice(1).map(line => {
     const [split, id, bytes, hits, total, accuracy] = line.split('\t');
     return [split+'/'+id, {bytes:+bytes, p:hits/total, accuracy}];
   }));
@@ -28,6 +29,61 @@
   }
   function line(x,y,endX,endY,col=grid,width=1) {
     svg.push('<path d="M'+x+' '+y+' L'+endX+' '+endY+'" fill="none" stroke="'+col+'" stroke-width="'+width+'"/>');
+  }
+
+  if (process.argv[2] === '--published') {
+    // Reuse the five paper results, FP32 estimates and links in the earlier figure.
+    const desc = input.match(/<desc[^>]*>([^<]+)<\/desc>/)?.[1] ?? '';
+    const pattern = / (ResNet-\d+|Wide ResNet-[\d-]+|PyramidNet \+ ShakeDrop) \(([^()]+)\) scored ([\d.]+%) with about [\d.]+M parameters \(([\d.]+ MB) as FP32 weights\)\. (https:\/\/arxiv\.org\/\S+)/g;
+    const papers = Array.from(desc.matchAll(pattern), ([,name,recipe,accuracy,fp32,url]) => ({
+      name, accuracy, fp32, url, p:parseFloat(accuracy)/100,
+      recipe:recipe.split(' · ')[0]
+    }));
+    if (papers.length !== 5) throw Error('Expected the five references from cifar100-vs-nn.svg');
+
+    const find = name=>papers.find(p=>p.name===name).accuracy;
+    const subtitle='The no-import classifier scores between ResNet-20 ('+find('ResNet-20')+') and ResNet-164 ('+find('ResNet-164')+') on the official test set.';
+    svg[2]='<desc id="description">'+subtitle+' Rows are sorted by test accuracy. Heuristic sizes count all files needed for inference. Network sizes estimate the FP32 weights alone. Each network row links to its paper.</desc>';
+    const names={py17:'17 rules', wasm42:'42 patch rules', py167:'167 patch rules',
+      cooccur:'Co-occurring patterns', pairs256:'256 rule pairs', pairs1024:'1,024 rule pairs',
+      rules:'Learned rules', photos:'Stored training photos'};
+    const classifiers=selected.map(([id,recipe])=>({
+      id,name:names[id],recipe,...test(id),val:rows['val/'+id].accuracy
+    }));
+
+    text(72,56,'CIFAR-100   /   100 CLASSES   /   10,000 TEST IMAGES',24,gray,650);
+    text(68,158,title,84,ink,650);
+    text(72,218,subtitle,33);
+    [[72,green,'Heuristics without imports or kernel ridge regression'],[940,rust,'Published neural networks']].forEach(([x,c,s])=>{
+      line(x,272,x+40,272,c,13);
+      text(x+54,281,s,28,c,600);
+    });
+
+    const head=[[72,'Classifier'],[395,'Runtime or recipe'],[730,'Test accuracy'],
+      [1240,'Validation'],[1490,'Test model files'],[1728,'FP32 weights']];
+    head.forEach(([x,s],i)=>text(x,344,s,24,gray,550,i<3?'start':'end'));
+    line(72,362,1728,362,grid,2);
+    [...classifiers,...papers].sort((a,b)=>b.p-a.p).forEach((r,i)=>{
+      const y=391+i*44, c=r.url?rust:green, highlight=r.id==='rules';
+      if (highlight) svg.push('<rect x="56" y="'+(y-21)+'" width="1688" height="43" rx="5" fill="#E3F0E9"/>');
+      if (r.url) svg.push('<a href="'+r.url+'">');
+      line(730,y,955,y,'#E6E9E5',13);
+      line(730,y,730+225*r.p,y,c,13);
+      text(72,y+8,r.name,25,c,highlight?700:550);
+      text(395,y+8,r.recipe,24,gray);
+      text(1080,y+8,r.accuracy,27,c,650,'end');
+      text(1240,y+8,r.val ?? '—',25,r.val?ink:gray,400,'end');
+      if (r.bytes) text(1490,y+8,fmt(r.bytes)+' B',25,ink,highlight?650:400,'end');
+      if (r.fp32) text(1728,y+8,'≈ '+r.fp32,25,ink,400,'end');
+      if (r.url) svg.push('</a>');
+    });
+    line(72,959,1728,959,grid,2);
+    text(72,994,'Heuristic files include code, learned state and any reference photos. OS and runtime excluded. Neural net sizes estimate FP32 weights only.',22,ink);
+    text(72,1027,'Validation uses a 5,000-image tuning split. Only the photo model changes size for validation ('+fmt(rows['val/photos'].bytes)+' B).',22,gray);
+    text(72,1061,'A dash means no published score on this validation split. Sources are linked in the SVG.',20,gray);
+    text(1728,1061,'github.com/Trinkle23897/beating-neural-nets',19,gray,550,'end');
+    svg.push('</svg>');
+    return console.log(svg.join('\n'));
   }
 
   text(70,77,'CIFAR-100    /    CPU ONLY    /    NO IMPORTS OR KERNEL RIDGE REGRESSION',27,gray,650,'start','xml:space="preserve" letter-spacing="1.4"');

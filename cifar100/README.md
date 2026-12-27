@@ -1,10 +1,10 @@
 # CIFAR-100 under a byte limit
 
-**How small is the trained classifier?** Counting the program and everything it learned, a 69,240-byte heuristic gets 56.96% test accuracy. A 63,452-byte ResNet gets 68.08% on the same images.
+The 1,624,148-byte rule classifier gets **72.07%** on the official test set, between the published results for [ResNet-20 (69.06%)](https://arxiv.org/pdf/1910.10699#page=6) and [pre-activation ResNet-164 (75.67%)](https://arxiv.org/pdf/1603.05027#page=10). It runs without imports, kernel ridge regression or the training photos.
 
-[![CIFAR-100 accuracy versus deployed file size for the no-import heuristics and measured ResNet baselines](https://raw.githubusercontent.com/Trinkle23897/beating-neural-nets/main/cifar100/resnet-baseline/results/test.png)](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/resnet-baseline)
+[![Official CIFAR-100 test accuracy, with the five published neural network baselines](https://raw.githubusercontent.com/Trinkle23897/beating-neural-nets/main/cifar100/no-imports/results/published.png)](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/results/published.svg)
 
-[Validation accuracies by byte count](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/resnet-baseline/results/val.png) · [Run the ResNets](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/resnet-baseline) · [Run the heuristics without imports or kernel ridge regression](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports)
+[Run these classifiers and see their exact sizes](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports)
 
 ## A 760-byte training recipe
 

@@ -2,7 +2,7 @@
 
 用一台普通笔记本就能核对 ImageNet 和 CIFAR-100 的分数，也能把围棋的 6,144 盘测试棋逐盘回放一遍。代码、权重和实验记录都在[仓库](https://github.com/Trinkle23897/beating-neural-nets)里。
 
-只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](four-cv-tasks/scores.csv)、[CIFAR-100 逐图预测](cifar100/predictions.csv.gz)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
+只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](four-cv-tasks/scores.csv)、[CIFAR-100 逐图预测](cifar100/no-imports/results/predictions.csv.gz)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
 
 ## Prompt 和 skill
 
@@ -45,7 +45,7 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-`verify.py` 从逐局成绩重算 [57 款 Atari](results/atari57.csv) 的均分，分别和 LBG、Agent57 比较，再从 [2,816 局记录](results/mujoco-episodes.csv)重算 [11 项 MuJoCo](results/mujoco11.csv) 的均分和胜平负。ImageNet 的准确率和延迟从逐图记录重算。CIFAR-100 会逐张重算准确率，核对源码长度和校验值。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
+`verify.py` 从逐局成绩重算 [57 款 Atari](results/atari57.csv) 的均分，分别和 LBG、Agent57 比较，再从 [2,816 局记录](results/mujoco-episodes.csv)重算 [11 项 MuJoCo](results/mujoco11.csv) 的均分和胜平负。ImageNet 的准确率和延迟从逐图记录重算。之前的 CIFAR-100 KRR 实验会逐张重算准确率，核对源码长度和校验值。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
 
 ## Atari 和 MuJoCo
 
@@ -272,18 +272,21 @@ bash go/refit.sh 6.2 policy62.bin
 
 ## CIFAR-100
 
-验证时从训练集每类留出最后 50 张，测试时用全部 5 万张重新拟合，再对官方 1 万张测试图打分。[表中](https://trinkle23897.github.io/beating-neural-nets/#zh-cifar100)的 81.15% 是单次结果，[Wide ResNet](https://arxiv.org/pdf/1605.07146#page=10) 报的是五次的中位数。
+验证时从训练集每类留出最后 50 张，测试时用全部 5 万张重新拟合，再对官方 1 万张测试图打分。验证集用来调过参，之前的 [KRR 实验](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100#a-760-byte-training-recipe)也用过同一个测试集。
 
-复现 760 字节这一行需要 CUDA 版 PyTorch 和 torchvision，实测峰值显存 55 GiB。两条命令分别认对 3,754 和 7,554 张。
+[表中](https://trinkle23897.github.io/beating-neural-nets/#zh-cifar100)的字节数包含推理用到的程序和数据，不含操作系统和运行时。79.93 MB 那版把训练图片也存了下来，验证时只存 45,000 张，大小是 71.92 MB。这版运行时会算图片两两之间的相似度，完整测试的峰值内存是 41.2 GiB。
+
+在仓库根目录跑 `cifar100/no-imports/run check` 就能从记录里重算整张表的 HL 分数和字节数。复现 1.62 MB 这一行，我用的是支持 Intel AMX 的 Linux 机器、GCC 13.3 和 binutils 2.42。下载并解压 [CIFAR-100 Python 版](https://www.cs.toronto.edu/~kriz/cifar.html)，从仓库根目录运行下面的命令。
 
 ~~~sh
-cd cifar100
-export CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
-python evaluate.py val/75.py .
-python evaluate.py compact/75.py . --test
+run=$PWD/cifar100/no-imports/run
+cd "$(mktemp -d)"
+"$run" data test /path/to/cifar-100-python
+"$run" check rules
 ~~~
 
-[运行环境和其他版本](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100#readme) · [逐图预测](cifar100/predictions.csv.gz) · [源码长度和校验值](cifar100/sources.csv)
+应该输出 1,624,148 字节，认对 7,207 张。加上 `--fit` 可以从头训练。
 
-对照图中的参数量按 [ResNet-20](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py)、[ResNet-164](https://arxiv.org/pdf/1603.05027#page=14)、[Wide ResNet](https://github.com/szagoruyko/wide-residual-networks/blob/master/models/wide-resnet.lua) 和 [SAM](https://github.com/google-research/sam/tree/main/sam_jax/models) 的 100 类模型结构估算。两版 Wide ResNet 的参数量略有差异，原版用 1×1 卷积给捷径升维，SAM 版补零。
+[源码、运行环境和其他版本](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports) · [逐图预测](cifar100/no-imports/results/predictions.csv.gz) · [逐文件大小和校验值](cifar100/no-imports/results/payloads.tsv)
+
+对照图中神经网络只算 FP32 权重，参数量按 [ResNet-20](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py)、[ResNet-164](https://arxiv.org/pdf/1603.05027#page=14)、[Wide ResNet](https://github.com/szagoruyko/wide-residual-networks/blob/master/models/wide-resnet.lua) 和 [SAM](https://github.com/google-research/sam/tree/main/sam_jax/models) 的 100 类模型结构估算。两版 Wide ResNet 的参数量略有差异，原版用 1×1 卷积给捷径升维，SAM 版补零。

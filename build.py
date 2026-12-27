@@ -70,6 +70,7 @@ FIGURES = {
     "figures/code-grows-code.webp": (1817, 866),
     "figures/cifar100-bytes.png": (928, 642),
     "figures/cifar100-vs-nn.png": (800, 660),
+    "cifar100/no-imports/results/published.svg": (1800, 1080),
     SHARE_CARD: (1774, 887),
 }
 PUBLIC = (
@@ -114,6 +115,8 @@ PUBLIC = (
     "cifar100/evaluate.py",
     "cifar100/freeze.py",
     "cifar100/min70.py",
+    "cifar100/no-imports/results/payloads.tsv",
+    "cifar100/no-imports/results/predictions.csv.gz",
     "cifar100/one.py",
     "cifar100/options/fast.py",
     "cifar100/options/lowmem.py",
@@ -228,7 +231,9 @@ def render(language, layout):
         path = img["src"]
         img["width"], img["height"] = map(str, FIGURES[path])
         data = base64.b64encode((ROOT / path).read_bytes()).decode()
-        img["src"] = f"data:image/{Path(path).suffix[1:]};base64,{data}"
+        ext = Path(path).suffix[1:]
+        subtype = "svg+xml" if ext == "svg" else ext
+        img["src"] = f"data:image/{subtype};base64,{data}"
         if img.parent.get("href", "").endswith(".svg"):
             continue
         if path not in (GO_CHART, ELO_CHART):

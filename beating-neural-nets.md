@@ -284,27 +284,30 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 那假如连 NN 这个限制都去掉呢？假如我们可以从 0 开始手搓一个 code，用 HL 的方式以 test + 重构的方法，能最小化表示这些 rule set 的话，那么理论上我们可以得到智能的最小表示，也许可能非常小，和人脑功耗差不多。
 
-<span id="zh-cifar100"></span>受 [Dmitry](https://x.com/DmitryRybin1/status/2136751578006909082) 启发，我用 HL 写了个 [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html) 分类器。连训练带测试，[760 字节](cifar100/compact/75.py) 的 Python 代码就跑到了 75.54%，只比 [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) 低 0.13 个百分点。写到 [1,704 字节](cifar100/compact/81.py)，居然跟 [2016 年的 Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) 一样，都是 81.15%。
+<span id="zh-cifar100"></span>受 [Dmitry](https://x.com/DmitryRybin1/status/2136751578006909082) 启发，我用 HL 写了个 [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html) 分类器。没 import 任何东西，也没用 kernel ridge regression。连程序带学出来的 rule 一共才 [1.62 MB](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports#results-without-reference-photos)，在测试集上居然跑到了 72.07%，比 [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) 的 69.06% 还高。另一版把训练图片也存了下来，一共 [79.93 MB](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports#results-that-require-the-training-photos)，跑到了 79.66%，只比 [2016 年的 Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) 低 1.49 个百分点。
 
-[![四份 CIFAR-100 分类程序的完整源码。点开放大看，蓝色这份一共 760 个字节，测试集 Top-1 为 75.54%。](figures/cifar100-bytes.png)](figures/cifar100-bytes.svg)
-
-[![CIFAR-100 测试集 Top-1 对比。左边是 Python 源码长度，右边是神经网络的参数量和按 FP32 估算的权重大小。1,704 字节的程序与有 3,650 万个参数的 Wide ResNet-28-10（dropout）同为 81.15%。](figures/cifar100-vs-nn.png)](figures/cifar100-vs-nn.svg)
+[![CIFAR-100 测试集 Top-1。1.62 MB 的 HL 分类器是 72.07%，介于 ResNet-20 的 69.06% 和 ResNet-164 的 75.67% 之间。HL 统计推理所需的全部文件，神经网络只估算 FP32 权重。下表列出了完整分数。](cifar100/no-imports/results/published.svg)](cifar100/no-imports/results/published.svg)
 
 <details markdown="1">
 <summary>CIFAR-100 实验结果</summary>
 
 | [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-cifar100) | Val Top-1 | Test Top-1 |
 | :--- | ---: | ---: |
-| HL · [529 B](cifar100/compact/tiny.py) | 65.18% | 66.75% |
+| HL · [758 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/python/triples.py) | 12.30% | 11.90% |
+| HL · [1,696 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/wasm/predict.c) | 21.88% | 21.85% |
+| HL · [4,079 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/python/patches.py) | 31.36% | 31.99% |
+| HL · [16,380 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/python/cooccur.py) | 42.24% | 43.47% |
+| HL · [21,192 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/pairs.s) | 48.12% | 50.09% |
+| HL · [69,240 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/pairs.s) | 54.44% | 56.96% |
 | [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) | — | 69.06% |
-| HL · [586 B](cifar100/compact/single.py) | 70.14% | 69.99% |
-| HL · [634 B](cifar100/compact/70.py) | 70.04% | 70.64% |
-| HL · [760 B](cifar100/compact/75.py) | 75.08% | 75.54% |
+| HL · [1,624,148 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/rules.c) | 72.02% | 72.07% |
 | [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) · Pre-activation | — | 75.67% |
-| HL · [1,704 B](cifar100/compact/81.py) | 81.16% | 81.15% |
+| HL · [79,925,292 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/photos.c) | 79.32% | 79.66% |
 | [Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) · Dropout | — | 81.15% |
 | [Wide ResNet-28-10](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 87.2% |
 | [PyramidNet + ShakeDrop](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 89.7% |
+
+存训练图片那版，跑验证集用 71,921,900 字节，跑测试集用 79,925,292 字节。
 
 </details>
 

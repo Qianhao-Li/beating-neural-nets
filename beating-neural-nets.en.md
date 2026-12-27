@@ -284,27 +284,30 @@ And why is there still so much room to compress neural nets? My guess is that th
 
 What if we dropped the requirement that it be a neural net at all? Suppose we wrote a program from scratch and used HL to keep testing and refactoring it until we found the shortest way to express those rules. In principle, we’d have a minimal representation of intelligence. It might be surprisingly small and run on about as much power as the human brain.
 
-<span id="en-cifar100"></span>Inspired by [Dmitry](https://x.com/DmitryRybin1/status/2136751578006909082), I used HL to write a [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html) classifier. [760 bytes](cifar100/compact/75.py) of Python, training and testing included, got 75.54% top-1 accuracy, just 0.13 percentage points shy of [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10). At [1,704 bytes](cifar100/compact/81.py) it got 81.15%, exactly what [Wide ResNet-28-10 with dropout](https://arxiv.org/pdf/1605.07146#page=10) scored in 2016.
+<span id="en-cifar100"></span>Inspired by [Dmitry](https://x.com/DmitryRybin1/status/2136751578006909082), I used HL to write a [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html) classifier. With no imports or kernel ridge regression, [1.62 MB](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports#results-without-reference-photos) of code and learned rules got 72.07% top-1 test accuracy, beating [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6)’s 69.06%. A version that keeps the training images took [79.93 MB](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100/no-imports#results-that-require-the-training-photos) and got 79.66%, just 1.49 percentage points shy of [Wide ResNet-28-10 with dropout](https://arxiv.org/pdf/1605.07146#page=10) from 2016.
 
-[![Four complete CIFAR-100 programs. Zoom in to read the code. The blue bar is 760 bytes of Python and gets 75.54% top-1 on the test set.](figures/cifar100-bytes.png)](figures/cifar100-bytes.svg)
-
-[![CIFAR-100 test accuracy. Python source sizes are on the left. Neural net parameter counts and estimated FP32 weight sizes are on the right. The 1,704-byte program and Wide ResNet-28-10 with dropout and 36.5 million parameters both scored 81.15%.](figures/cifar100-vs-nn.png)](figures/cifar100-vs-nn.svg)
+[![On the CIFAR-100 test set, the 1.62 MB HL classifier scores 72.07%, between ResNet-20 at 69.06% and ResNet-164 at 75.67%. Sizes count all inference files for HL and estimate FP32 weights alone for neural nets. The table below gives the exact scores.](cifar100/no-imports/results/published.svg)](cifar100/no-imports/results/published.svg)
 
 <details markdown="1">
 <summary>CIFAR-100 results</summary>
 
 | [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-cifar100) | Val Top-1 | Test Top-1 |
 | :--- | ---: | ---: |
-| HL · [529 B](cifar100/compact/tiny.py) | 65.18% | 66.75% |
+| HL · [758 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/python/triples.py) | 12.30% | 11.90% |
+| HL · [1,696 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/wasm/predict.c) | 21.88% | 21.85% |
+| HL · [4,079 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/python/patches.py) | 31.36% | 31.99% |
+| HL · [16,380 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/python/cooccur.py) | 42.24% | 43.47% |
+| HL · [21,192 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/pairs.s) | 48.12% | 50.09% |
+| HL · [69,240 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/pairs.s) | 54.44% | 56.96% |
 | [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) | — | 69.06% |
-| HL · [586 B](cifar100/compact/single.py) | 70.14% | 69.99% |
-| HL · [634 B](cifar100/compact/70.py) | 70.04% | 70.64% |
-| HL · [760 B](cifar100/compact/75.py) | 75.08% | 75.54% |
+| HL · [1,624,148 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/rules.c) | 72.02% | 72.07% |
 | [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) · Pre-activation | — | 75.67% |
-| HL · [1,704 B](cifar100/compact/81.py) | 81.16% | 81.15% |
+| HL · [79,925,292 B](https://github.com/Trinkle23897/beating-neural-nets/blob/main/cifar100/no-imports/native/photos.c) | 79.32% | 79.66% |
 | [Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) · Dropout | — | 81.15% |
 | [Wide ResNet-28-10](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 87.2% |
 | [PyramidNet + ShakeDrop](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 89.7% |
+
+The version that stores training images takes 71,921,900 bytes for validation and 79,925,292 bytes for the test.
 
 </details>
 
